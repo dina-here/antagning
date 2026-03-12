@@ -1,0 +1,22 @@
+# Virtuell miljö
+.venv/
+venv/
+env/
+
+# Python-cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Temporära inspektionsskript
+_inspect*.py
+
+# Miljövariabler
+.env
+.env.*
+
+# Editor/OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
