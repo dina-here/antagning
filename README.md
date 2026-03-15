@@ -1,66 +1,66 @@
-# antagning
+# milleTeknikScrapning
 
-Jämför antagningspoäng för gymnasieprogram från [gymnasium.se](https://www.gymnasium.se) i en sorterad tabell i terminalen – perfekt när du vill se vilka skolor som är svårast/lättast att komma in på.
+Skrapar produkter från [milleteknik.se/butik](https://www.milleteknik.se/butik/) och exporterar till CSV.
+
+Scriptet hämtar för varje produkt:
+
+- bild (URL)
+- produkttyp (t.ex. Likriktare/Batteribackuper)
+- utgående spänning
+- max strömuttag
+- batterikapacitet
+- serie (t.ex. ECO, NEO, NOVA, EN54)
 
 ## Exempel
 
+```bash
+python milleteknik.py
 ```
-$ python antagning.py "Naturvetenskapsprogrammet"
 
-Söker: Naturvetenskapsprogrammet i Göteborg...
-
-Hittade 37 program (28 med antagningspoäng)
-
-Skola                                    Inriktning                                        Poäng
-----------------------------------------------------------------------------------------------
-L M Engströms Gymnasium                                                                     322.5
-Göteborgs Högre Samskola                                                                    317.5
-Kitas Gymnasium                          Naturvetenskap                                     287.5
-...
-```
+Resultat sparas till `milleteknik_produkter.csv`.
 
 ## Installation
 
 ```bash
-# Klona repot
-git clone https://github.com/<ditt-användarnamn>/antagning.git
-cd antagning
-
-# Skapa och aktivera virtuell miljö
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # macOS / Linux
-
-# Installera beroenden
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## Användning
 
 ```bash
-# Grundläggande – söker Naturvetenskapsprogrammet i Göteborg (default)
-python antagning.py "Naturvetenskapsprogrammet"
+# Kör alla produkter
+python milleteknik.py
 
-# Ange en annan ort
-python antagning.py "Naturvetenskapsprogrammet" --plats Stockholm
+# Egen output-fil
+python milleteknik.py --output produkter.csv
 
-# Sortera på skolnamn i stället för poäng
-python antagning.py "Ekonomiprogrammet" --plats Malmö --sort school
+# Begränsa antal produkter vid test
+python milleteknik.py --limit 10
+
+# Kör även via gamla filnamnet (bakåtkompatibelt)
+python antagning.py
 ```
 
 ### Argument
 
 | Argument | Beskrivning | Default |
 |----------|-------------|---------|
-| `program` | Gymnasieprogram att söka | *(obligatoriskt)* |
-| `--plats` | Ort | `Göteborg` |
-| `--sort`  | `points` (högst poäng först) eller `school` (A–Ö) | `points` |
+| `--output`, `-o` | Namn på CSV-fil | `milleteknik_produkter.csv` |
+| `--delay`, `-d` | Fördröjning mellan requests i sekunder | `0.3` |
+| `--limit`, `-l` | Max antal produkter att hämta (0 = alla) | `0` |
 
 ## Hur det fungerar
 
-Scriptet söker på `gymnasium.se/sok/{program}-{ort}` och läser resultatkorten direkt från sökresultatsidan – det behöver alltså inte besöka varje skolas egna sida. Alla sidor i pagineringen hämtas automatiskt.
-
-Inriktningar som är *Särskild variant* av ett orelaterat ämne (t.ex. *Musik – Särskild variant* när man söker Naturvetenskapsprogrammet) filtreras bort automatiskt.
+1. Hämtar produktlänkar från butikssidan.
+2. Besöker varje produktsida och läser:
+	- produktnamn
+	- huvudbild
+	- kategorier/produkttyp
+	- attribut från produktens datatabell
+3. Härleder serienamn från namn + kategorier.
+4. Exporterar allt till CSV (UTF-8 med BOM för Excel-kompatibilitet).
 
 ## Beroenden
 
